@@ -15,80 +15,102 @@ classDiagram
     direction TB
 
     class User {
-        +int userId
+        +String uid
         +String fullName
         +String email
-        +String passwordHash
         +UserRole role
+        +Timestamp createdAt
     }
 
     class BoardingHouse {
-        +int boardingHouseId
-        +String title
-        +String description
-        +Decimal monthlyRent
-        +String livingConditions
+        +String listingId
+        +String ownerId
+        +String name
+        +String barangay
+        +String address
+        +Number monthlyPrice
+        +int totalRooms
+        +int availableRooms
         +AvailabilityStatus availability
-        +ListingStatus listingStatus
-        +DateTime createdAt
-        +DateTime updatedAt
+        +String description
+        +List~String~ amenities
+        +String houseRules
+        +String imageUrl
+        +PhotoGallery photoGallery
+        +ListingStatus status
+        +String reviewNotes
+        +String reviewedBy
+        +Timestamp reviewedAt
+        +Timestamp createdAt
+        +Timestamp updatedAt
     }
 
-    class Address {
-        +int addressId
-        +String streetAddress
-        +String barangay
-        +String municipality
-        +String province
+    class PropertyContact {
+        +String listingId
+        +String ownerId
+        +String ownerName
+        +String contactNumber
+        +String contactEmail
+    }
+
+    class PhotoGallery {
+        +String bedroom
+        +String kitchen
+        +String bathroom
+        +String study
+        +String laundry
+        +String other
     }
 
     class ListingReview {
-        +int reviewId
+        +String reviewId
+        +String listingId
+        +String administratorId
         +VerificationDecision decision
         +String notes
-        +DateTime reviewedAt
+        +Timestamp reviewedAt
     }
 
     class UserRole {
         <<enumeration>>
-        STUDENT
-        OWNER_MANAGER
-        ADMINISTRATOR
+        student
+        owner
+        admin
     }
 
     class AvailabilityStatus {
         <<enumeration>>
-        AVAILABLE
-        FULL
-        UNKNOWN
+        Available
+        Limited
+        Fully Occupied
     }
 
     class ListingStatus {
         <<enumeration>>
-        DRAFT
-        PENDING_VERIFICATION
-        VERIFIED
-        NEEDS_CORRECTION
-        INACTIVE
+        pending
+        approved
+        needs_correction
+        inactive
+        verified
     }
 
     class VerificationDecision {
         <<enumeration>>
-        APPROVED
-        NEEDS_CORRECTION
+        approved
+        needs_correction
     }
 
     User "1" --> "0..*" BoardingHouse : owns or manages
-    BoardingHouse "1" *-- "1" Address : has location
-    BoardingHouse "1" --> "0..*" ListingReview : has review history
     User "1" --> "0..*" ListingReview : reviews as administrator
+
+    BoardingHouse "1" *-- "1" PropertyContact : has contact details
+    BoardingHouse "1" *-- "0..1" PhotoGallery : contains photos
+    BoardingHouse "1" --> "0..*" ListingReview : has review history
 
     User ..> UserRole : uses
     BoardingHouse ..> AvailabilityStatus : uses
     BoardingHouse ..> ListingStatus : uses
     ListingReview ..> VerificationDecision : uses
-
-    note for ListingReview "Only users with the ADMINISTRATOR role may create reviews."
 ```
 
 ## Design Constraints
