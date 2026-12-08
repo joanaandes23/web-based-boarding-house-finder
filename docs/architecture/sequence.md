@@ -8,60 +8,91 @@ sequenceDiagram
     autonumber
 
     actor Owner as Boarding-House Owner/Manager
-    participant Web as Web Application
-    participant API as Listing API Route
-    participant DB as PostgreSQL Database
+    participant Web as React Web Application
+    participant Auth as Firebase Authentication
+    participant API as Image Upload API
+    participant Cloud as Cloudinary
+    participant DB as Cloud Firestore
     actor Admin as Administrator
 
-    Owner->>Web: Enter listing details and submit
-    Web->>API: Submit listing details
-    API->>API: Validate required fields
+    Owner->>Web: Log in to owner account
+    Web->>Auth: Authenticate owner
+    Auth-->>Web: Return authenticated session
 
-    alt Listing details are invalid
-        API-->>Web: Return validation errors
+    Owner->>Web: Enter listing details and select photos
+    Web->>Web: Validate required fields and image files
+
+    alt Invalid listing details
         Web-->>Owner: Display validation errors
-    else Listing details are valid
-        API->>DB: Save listing as PendingVerification
-        DB-->>API: Return saved listing and ID
-        API-->>Web: Return submission confirmation
-        Web-->>Owner: Display pending verification status
+    else Valid listing details
 
-        loop Until listing is verified
+        Web->>API: Send images with Firebase ID token
+        API->>Auth: Verify Firebase ID token
+        Auth-->>API: Return verified user identity
+        API->>DB: Check owner role
+        DB-->>API: Return user role
+        API->>Cloud: Upload validated images
+        Cloud-->>API: Return image URLs
+        API-->>Web: Return uploaded image URLs
+
+        Web->>DB: Save listing and contact information
+        Note over Web,DB: Firestore Security Rules enforce access permissions
+        DB-->>Web: Confirm listing saved as Pending
+        Web-->>Owner: Display pending review status
+
+        Admin->>Web: Log in to administrator account
+        Web->>Auth: Authenticate administrator
+        Auth-->>Web: Return authenticated session
+
+        loop Listing review and correction cycle
+
             Admin->>Web: Open pending listings
-            Web->>API: Request pending listings
-            API->>DB: Fetch pending listings
-            DB-->>API: Return pending listing records
-            API-->>Web: Return pending listings
+            Web->>DB: Retrieve pending listings
+            DB-->>Web: Return listing records
             Web-->>Admin: Display pending listings
 
             Admin->>Web: Review listing and submit decision
-            Web->>API: Send verification decision
 
             alt Listing is approved
-                API->>DB: Set status to Verified
-                DB-->>API: Confirm status update
-                API-->>Web: Return verification result
-                Web-->>Admin: Display verified status
-            else Listing needs correction
-                API->>DB: Set status to NeedsCorrection and save notes
-                DB-->>API: Confirm status update
-                API-->>Web: Return correction-required status
-                Web-->>Owner: Notify owner of required corrections
 
-                Owner->>Web: Open listing and correction notes
-                Web->>API: Request listing details and notes
-                API->>DB: Fetch listing and correction notes
-                DB-->>API: Return listing details and notes
-                API-->>Web: Return listing and notes
+                Web->>DB: Set listing status to Approved
+                Web->>DB: Record administrator review
+                DB-->>Web: Confirm database updates
+                Web-->>Admin: Display approval confirmation
+
+                Note over Web,DB: Approved listing becomes publicly searchable
+
+            else Listing needs correction
+
+                Web->>DB: Set status to Needs Correction
+                Web->>DB: Save correction notes and review record
+                DB-->>Web: Confirm database updates
+                Web-->>Admin: Display correction confirmation
+
+                Owner->>Web: Open listing dashboard
+                Web->>DB: Retrieve listing and correction notes
+                DB-->>Web: Return listing details and notes
                 Web-->>Owner: Display required corrections
 
                 Owner->>Web: Edit and resubmit listing
-                Web->>API: Submit corrected listing
-                API->>API: Validate corrected details
-                API->>DB: Update listing and set status to PendingVerification
-                DB-->>API: Confirm resubmission
-                API-->>Web: Return resubmission confirmation
-                Web-->>Owner: Display pending verification status
+                Web->>Web: Validate corrected details
+
+                alt Corrected details are invalid
+                    Web-->>Owner: Display validation errors
+                else Corrected details are valid
+
+                    opt New property photos selected
+                        Web->>API: Send new images with ID token
+                        API->>Cloud: Upload validated images
+                        Cloud-->>API: Return image URLs
+                        API-->>Web: Return uploaded image URLs
+                    end
+
+                    Web->>DB: Update listing and contact information
+                    DB-->>Web: Confirm listing saved as Pending
+                    Web-->>Owner: Display resubmission confirmation
+
+                end
             end
         end
     end
