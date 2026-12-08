@@ -7,59 +7,89 @@ flowchart TB
 
     subgraph Owner["1. Boarding-House Owner/Manager"]
         direction TB
+
         O1([Start])
-        O2["Add or update listing details"]
-        O3["Submit listing for verification"]
-        O4["Correct listing details"]
-        O1 --> O2 --> O3
-        O4 --> O3
+        O2["Log in to owner account"]
+        O3["Add or edit boarding-house details"]
+        O4["Upload property photographs"]
+        O5["Submit listing for review"]
+        O6["Review correction notes"]
+        O7["Correct listing details"]
+        O8["Update room availability"]
+
+        O1 --> O2 --> O3 --> O4 --> O5
+        O6 --> O7 --> O5
     end
 
     subgraph Admin["2. Administrator"]
         direction TB
-        A1["Review listing information"]
-        A2{"Information accurate and complete?"}
-        A3["Request listing correction"]
-        A1 --> A2
-        A2 -->|No| A3
+
+        A1["Log in to administrator account"]
+        A2["Review submitted listing"]
+        A3{"Information acceptable?"}
+        A4["Approve listing"]
+        A5["Provide correction notes"]
+
+        A1 --> A2 --> A3
+        A3 -->|Yes| A4
+        A3 -->|No| A5
     end
 
     subgraph System["3. Web-Based Boarding House Finder System"]
         direction TB
-        S1["Save listing as pending verification"]
-        S2["Make verified listing searchable"]
-        S3["Process student search and filters"]
-        S4{"Matching listings found?"}
-        S5["Display matching listings"]
-        S6["Display no matching listings"]
-        S1 ~~~ S2
-        S2 ~~~ S3
+
+        S1["Save listing as Pending"]
+        S2["Set status to Needs Correction"]
+        S3["Set status to Approved"]
+        S4["Publish approved listing"]
+        S5["Save updated room availability"]
+        S6["Process search and filters"]
+        S7{"Matching approved listings found?"}
+        S8["Display matching listings"]
+        S9["Display no matching listings"]
+
         S3 --> S4
-        S4 -->|Yes| S5
-        S4 -->|No| S6
+        S5 --> S4
+        S6 --> S7
+        S7 -->|Yes| S8
+        S7 -->|No| S9
     end
 
     subgraph Student["4. Student"]
         direction TB
-        T1["Search or filter boarding houses"]
+
+        T1["Browse, search, or filter boarding houses"]
         T2["View boarding-house details"]
-        T3["Compare boarding houses"]
-        T4["Adjust search filters"]
-        T5["Select a suitable option"]
+        T3{"Student authenticated?"}
+        T4["Register or log in"]
+        T5["Compare boarding houses"]
+        T6["Select a suitable boarding house"]
+        T7["View owner contact information"]
+        T8["Adjust search filters"]
         E([End])
-        T1
-        T2 --> T3 --> T5 --> E
-        T4 --> T1
+
+        T2 --> T3
+        T3 -->|No| T4
+        T4 --> T3
+        T3 -->|Yes| T5
+        T5 --> T6 --> T7 --> E
+        T8 --> T1
     end
 
-    O3 --> S1
+    O5 --> S1
     S1 --> A1
-    A2 -->|Yes| S2
-    A3 --> O4
-    S2 --> T1
-    T1 --> S3
-    S5 --> T2
-    S6 --> T4
+
+    A4 --> S3
+    A5 --> S2
+    S2 --> O6
+
+    S4 --> O8
+    O8 --> S5
+
+    S4 --> T1
+    T1 --> S6
+    S8 --> T2
+    S9 --> T8
 
     Owner ~~~ Admin
     Admin ~~~ System
