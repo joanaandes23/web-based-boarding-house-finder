@@ -14,54 +14,66 @@ This Entity-Relationship Diagram (ERD) presents the proposed database structure 
 
 ```mermaid id="erd82f"
 erDiagram
-    USER ||--o{ BOARDING_HOUSE : "owns or manages"
-    BOARDING_HOUSE ||--|| ADDRESS : "has location"
-    BOARDING_HOUSE ||--o{ LISTING_REVIEW : "has review history"
-    USER ||--o{ LISTING_REVIEW : "reviews as administrator"
+    direction TB
 
-    USER {
-        int user_id PK
-        string full_name "PII"
-        string email UK "PII"
-        string password_hash
-        string role "STUDENT, OWNER_MANAGER, ADMINISTRATOR"
+    USERS ||--o{ BOARDING_HOUSES : "owns or manages"
+    USERS ||--o{ PROPERTY_CONTACTS : "provides contact details"
+    BOARDING_HOUSES ||--|| PROPERTY_CONTACTS : "has restricted contact"
+    BOARDING_HOUSES ||--o{ LISTING_REVIEWS : "has review history"
+    USERS ||--o{ LISTING_REVIEWS : "reviews as administrator"
+
+    USERS {
+        string uid PK "Firestore document ID"
+        string fullName "PII"
+        string email "PII"
+        string role "student, owner, admin"
+        timestamp createdAt
     }
 
-    BOARDING_HOUSE {
-        int boarding_house_id PK
-        int owner_user_id FK
-        string title
-        string description
-        decimal monthly_rent
-        string living_conditions
-        string availability_status "AVAILABLE, FULL, UNKNOWN"
-        string listing_status "DRAFT, PENDING_VERIFICATION, VERIFIED, NEEDS_CORRECTION, INACTIVE"
-        datetime created_at
-        datetime updated_at
-    }
-
-    ADDRESS {
-        int address_id PK
-        int boarding_house_id FK, UK
-        string street_address "PII"
+    BOARDING_HOUSES {
+        string listingId PK "Firestore document ID"
+        string ownerId FK
+        string name
         string barangay
-        string municipality
-        string province
+        string address
+        number monthlyPrice
+        int totalRooms
+        int availableRooms
+        string availability "Available, Limited, Fully Occupied"
+        string description
+        array amenities
+        string houseRules
+        string imageUrl
+        map photoGallery "Optional property photographs"
+        string status "pending, approved, needs_correction, inactive, verified"
+        string reviewNotes
+        string reviewedBy FK "Administrator UID"
+        timestamp reviewedAt
+        timestamp createdAt
+        timestamp updatedAt
     }
 
-    LISTING_REVIEW {
-        int review_id PK
-        int boarding_house_id FK
-        int administrator_user_id FK
-        string decision "APPROVED, NEEDS_CORRECTION"
+    PROPERTY_CONTACTS {
+        string listingId PK, FK "Same document ID as listing"
+        string ownerId FK
+        string ownerName "Restricted PII"
+        string contactNumber "Restricted PII"
+        string contactEmail "Restricted PII"
+    }
+
+    LISTING_REVIEWS {
+        string reviewId PK "Firestore document ID"
+        string listingId FK
+        string administratorId FK
+        string decision "approved, needs_correction"
         string notes
-        datetime reviewed_at
+        timestamp reviewedAt
     }
 
-    style USER fill:#E8F1FC,stroke:#6B93C8,color:#24364B
-    style BOARDING_HOUSE fill:#E3F3E8,stroke:#78A889,color:#244A32
-    style ADDRESS fill:#F8EBDD,stroke:#C59A70,color:#5A3D24
-    style LISTING_REVIEW fill:#EEE9FA,stroke:#9884C5,color:#382D55
+    style USERS fill:#E8F1FC,stroke:#6B93C8,color:#24364B
+    style BOARDING_HOUSES fill:#E3F3E8,stroke:#78A889,color:#244A32
+    style PROPERTY_CONTACTS fill:#F8EBDD,stroke:#C59A70,color:#5A3D24
+    style LISTING_REVIEWS fill:#EEE9FA,stroke:#9884C5,color:#382D55
 ```
 
 ## 3. Entity Descriptions
