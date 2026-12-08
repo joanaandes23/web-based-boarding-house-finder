@@ -9,29 +9,57 @@ actor Owner("Boarding-House Owner/Manager")
 actor Admin("Administrator")
 
 systemBoundary "Web-Based Boarding House Finder"
+
     Register("Register")
     Login("Log In")
+    Logout("Log Out")
+    ResetPassword("Reset Password")
+    ManageProfile("Manage Profile")
+
     Browse("Browse Boarding Houses")
     Search("Search and Filter Boarding Houses")
     ViewDetails("View Boarding-House Details")
     Compare("Compare Boarding Houses")
+    ViewContact("View Owner Contact Information")
+
     ManageListings("Manage Boarding-House Listings")
-    VerifyInfo("Verify Boarding-House Information")
+    UploadPhotos("Upload Property Photos")
+    UpdateAvailability("Update Room Availability")
+
+    ReviewListings("Review Submitted Listings")
+    ApproveListings("Approve Listings")
+    RequestCorrections("Request Listing Corrections")
+    ViewReviewHistory("View Review History")
+
 end
 
 Student --> Register
 Student --> Login
+Student --> Logout
+Student --> ResetPassword
+Student --> ManageProfile
 Student --> Browse
 Student --> Search
 Student --> ViewDetails
 Student --> Compare
+Student --> ViewContact
 
 Owner --> Register
 Owner --> Login
+Owner --> Logout
+Owner --> ResetPassword
+Owner --> ManageProfile
 Owner --> ManageListings
+Owner --> UploadPhotos
+Owner --> UpdateAvailability
 
 Admin --> Login
-Admin --> VerifyInfo
+Admin --> Logout
+Admin --> ResetPassword
+Admin --> ReviewListings
+Admin --> ApproveListings
+Admin --> RequestCorrections
+Admin --> ViewReviewHistory
 ```
 
 **Diagram Type:** UML Use Case Diagram
