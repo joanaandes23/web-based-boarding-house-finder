@@ -17,57 +17,84 @@ flowchart TB
 
     subgraph PRESENTATION["Presentation Layer"]
         direction LR
-        PAGES["app/<br/>Pages and Layouts"]
-        COMPONENTS["components/<br/>Reusable UI"]
+        PAGES["React Application<br/>App.jsx"]
+        COMPONENTS["Reusable UI Components<br/>Forms, Cards and Navigation"]
+        STYLES["UI Styles and Assets<br/>App.css, index.css, assets/"]
     end
 
     subgraph APPLICATION["Application Layer"]
         direction LR
-        AUTH["features/auth/<br/>Authentication"]
-        LISTINGS["features/boarding-houses/<br/>Listing Use Cases"]
+        AUTH["Authentication<br/>Registration, Login and Profile"]
+        STUDENT["Student Functions<br/>Search, Filter and Compare"]
+        OWNER["Owner Functions<br/>Listing and Availability Management"]
+        ADMIN["Administrator Functions<br/>Listing Review and Approval"]
     end
 
     subgraph DOMAIN["Domain Layer"]
         direction LR
-        MODELS["domain/models/<br/>User and BoardingHouse"]
-        RULES["domain/rules/<br/>Listing and Verification Rules"]
-        CONTRACTS["domain/repositories/<br/>Repository Interfaces"]
+        MODELS["Data Structures<br/>User, BoardingHouse,<br/>PropertyContact and ListingReview"]
+        RULES["Business Rules<br/>Listing Status, Room Availability<br/>and Role-Based Permissions"]
     end
 
     subgraph INFRASTRUCTURE["Infrastructure Layer"]
         direction LR
-        REPOSITORIES["lib/repositories/<br/>Repository Implementations"]
-        DATABASE["lib/db/<br/>Database Connection"]
+        FIREBASE["Firebase Configuration<br/>firebase.js"]
+        AUTH_SERVICE["Firebase Authentication"]
+        DATABASE["Cloud Firestore"]
+        SECURITY["Firestore Security Rules"]
+        IMAGE_SERVICE["Image Upload Service<br/>imageUpload.js"]
+        API["Vercel Serverless API<br/>api/upload-image.js"]
+        CLOUDINARY["Cloudinary<br/>Property Image Storage"]
     end
 
     subgraph SHARED["Shared Utilities"]
         direction LR
-        VALIDATION["lib/validation/<br/>Input Validation"]
-        TYPES["types/<br/>Shared Types"]
+        VALIDATION["Input and Image Validation"]
+        CONSTANTS["Shared Constants<br/>Roles, Statuses and Filters"]
+        HELPERS["Utility Functions<br/>Formatting and Error Handling"]
     end
 
     PAGES --> COMPONENTS
+    PAGES --> STYLES
+
     PAGES --> AUTH
-    PAGES --> LISTINGS
+    PAGES --> STUDENT
+    PAGES --> OWNER
+    PAGES --> ADMIN
 
-    AUTH --> CONTRACTS
-    AUTH --> MODELS
+    AUTH --> FIREBASE
     AUTH --> VALIDATION
-    AUTH --> TYPES
 
-    LISTINGS --> RULES
-    LISTINGS --> CONTRACTS
-    LISTINGS --> VALIDATION
-    LISTINGS --> TYPES
+    STUDENT --> MODELS
+    STUDENT --> RULES
+    STUDENT --> DATABASE
+
+    OWNER --> MODELS
+    OWNER --> RULES
+    OWNER --> VALIDATION
+    OWNER --> DATABASE
+    OWNER --> IMAGE_SERVICE
+
+    ADMIN --> MODELS
+    ADMIN --> RULES
+    ADMIN --> DATABASE
 
     RULES --> MODELS
-    CONTRACTS --> MODELS
+    RULES --> CONSTANTS
 
-    REPOSITORIES -. implements .-> CONTRACTS
-    REPOSITORIES --> MODELS
-    REPOSITORIES --> DATABASE
+    FIREBASE --> AUTH_SERVICE
+    FIREBASE --> DATABASE
 
-    PAGES --> TYPES
+    DATABASE --> SECURITY
+
+    IMAGE_SERVICE --> VALIDATION
+    IMAGE_SERVICE --> API
+    API --> AUTH_SERVICE
+    API --> DATABASE
+    API --> CLOUDINARY
+
+    COMPONENTS --> HELPERS
+    COMPONENTS --> CONSTANTS
 
     classDef presentation fill:#E8F1FC,stroke:#6B93C8,color:#24364B,stroke-width:1.2px
     classDef application fill:#EEE9FA,stroke:#9884C5,color:#382D55,stroke-width:1.2px
@@ -75,11 +102,11 @@ flowchart TB
     classDef infrastructure fill:#F8EBDD,stroke:#C59A70,color:#5A3D24,stroke-width:1.2px
     classDef shared fill:#F0F1F3,stroke:#9AA1AA,color:#343A40,stroke-width:1.2px
 
-    class PAGES,COMPONENTS presentation
-    class AUTH,LISTINGS application
-    class MODELS,RULES,CONTRACTS domain
-    class REPOSITORIES,DATABASE infrastructure
-    class VALIDATION,TYPES shared
+    class PAGES,COMPONENTS,STYLES presentation
+    class AUTH,STUDENT,OWNER,ADMIN application
+    class MODELS,RULES domain
+    class FIREBASE,AUTH_SERVICE,DATABASE,SECURITY,IMAGE_SERVICE,API,CLOUDINARY infrastructure
+    class VALIDATION,CONSTANTS,HELPERS shared
 
     style PRESENTATION fill:#F7FAFE,stroke:#B7CAE5,stroke-width:1px
     style APPLICATION fill:#FAF8FE,stroke:#CFC3E8,stroke-width:1px
